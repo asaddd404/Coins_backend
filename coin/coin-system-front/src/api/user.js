@@ -1,18 +1,23 @@
-import apiClient from './index';
+import apiClient from './index'
 
 export default {
-  // GET /users/me
-  getProfile() {
-    return apiClient.get('/users/me');
+  // Получить всех пользователей
+  getUsers() {
+    return apiClient.get('/users/')
   },
-  
-  // GET /users/leaderboard
-  getLeaderboard() {
-    return apiClient.get('/users/leaderboard');
+
+  // Создать пользователя
+  createUser(data) {
+    return apiClient.post('/users/', data)
   },
-  
-  // GET /users/students (Для учителя)
-  getStudents() {
-    return apiClient.get('/users/students');
+
+  // Обновить пользователя
+  updateUser(id, data) {
+    return apiClient.put(`/users/${id}`, data)
+  },
+
+  // Удалить пользователя
+  deleteUser(id) {
+    return apiClient.delete(`/users/${id}`)
   }
-};
+}

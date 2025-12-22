@@ -1,26 +1,26 @@
-# app/database.py
+from sqlalchemy import create_engine
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
 import os
 from dotenv import load_dotenv
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
 
-load_dotenv()  # Загружаем переменные
+# Загружаем переменные из .env
+load_dotenv()
 
 SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL")
 
+# Если вы используете SQLite для тестов, раскомментируйте следующую строку:
+# SQLALCHEMY_DATABASE_URL = "sqlite:///./sql_app.db"
+
 if not SQLALCHEMY_DATABASE_URL:
-    raise RuntimeError(
-        "DATABASE_URL не задан. Добавьте его в .env или переменные окружения. "
-        "Пример для SQLite: DATABASE_URL=sqlite:///./educoins.db"
-    )
+    raise ValueError("DATABASE_URL is not set in .env file")
 
-# Для SQLite нужно отключать check_same_thread, для остальных движков — обычные настройки
-connect_args = {"check_same_thread": False} if SQLALCHEMY_DATABASE_URL.startswith("sqlite") else {}
-
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args=connect_args)
+engine = create_engine(SQLALCHEMY_DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
 Base = declarative_base()
 
+# Зависимость для получения сессии БД в роутерах
 def get_db():
     db = SessionLocal()
     try:
